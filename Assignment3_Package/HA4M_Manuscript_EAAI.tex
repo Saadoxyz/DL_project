@@ -1,0 +1,405 @@
+\documentclass[preprint,11pt,authoryear]{elsarticle}
+
+\usepackage[margin=0.8in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{array}
+
+% Prevent sparse float-only pages and large whitespace gaps
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.85}
+\setcounter{topnumber}{4}
+\setcounter{bottomnumber}{3}
+\setcounter{totalnumber}{6}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\setlength{\bibsep}{1.5pt plus 0.5pt}
+
+\journal{Engineering Applications of Artificial Intelligence}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Controlled Feature Ablation of Skeletal Dynamics and Spatial Proximity for Manufacturing Action Segmentation Using Multi-Stage Temporal Convolutional Networks}
+
+\author[au]{Muhammad Saad Khan\corref{cor1}}
+\ead{232423@students.au.edu.pk}
+
+\author[au]{Tania Khawar}
+\ead{232378@students.au.edu.pk}
+
+\cortext[cor1]{Corresponding author.}
+
+\affiliation[au]{organization={Department of Computer Science, Air University},
+            city={Islamabad},
+            country={Pakistan}}
+
+\begin{abstract}
+Temporal action segmentation assigns an action label to every frame of a continuous manufacturing sequence, enabling collaborative robots to track assembly progress without storing identifiable color video. Although Multi-Stage Temporal Convolutional Networks (MS-TCN++) achieve strong performance on the Human Action Multi-Modal Monitoring in Manufacturing (HA4M) dataset using 69-dimensional upper-body skeletal coordinates (UpSkel), raw coordinate trajectories omit explicit velocity, acceleration, and hand-to-body proximity cues and exhibit heterogeneous channel scales. From an artificial intelligence perspective, this study contributes a controlled reproduction and component-wise feature ablation of Cross-Subject MS-TCN++ under a uniform 100-epoch training schedule, disentangling the effects of training-set standardization, temporal derivatives, spatial proximity, per-stage temporal self-attention, and validation-selected post-processing. From an engineering application perspective, the work benchmarks lightweight, privacy-preserving skeletal representations for industrial human--robot collaboration without adding external shop-floor sensors. Across three fixed random seeds (\{42, 123, 456\}), the unnormalized 69-coordinate baseline (Raw-69) yields 89.79 $\pm$ 7.45\% frame accuracy, 93.02 $\pm$ 4.17\% Edit score, and 65.74 $\pm$ 12.45\% segmental F1-score at an intersection-over-union threshold of 0.80 (F1@0.80) due to severe cross-seed variance. By contrast, our 211-dimensional standardized kinematic and proximity representation (Full-211) stabilizes convergence and reaches 95.95 $\pm$ 0.32\% accuracy, 96.02 $\pm$ 1.09\% Edit score, and 85.26 $\pm$ 3.05\% F1@0.80, outperforming both Raw-69 (+19.52 F1@0.80) and the published UpSkel benchmark (94.92\% accuracy, 81.85\% F1@0.80). A controlled seed-42 ablation isolating z-score normalization (Norm-69: 96.00\% accuracy, 84.90\% F1@0.80), first-order velocity (Vel-138: 96.53\% accuracy, 96.22\% Edit, 87.62\% F1@0.80), second-order acceleration (Acc-207: 96.38\% accuracy, 85.54\% F1@0.80), and standardized distances (Full-211: 95.60\% accuracy, 81.99\% F1@0.80) shows that coordinate standardization and velocity drive the primary gains. Per-stage temporal self-attention increases seed-42 F1@0.80 from 81.99\% to 86.15\% at a 1.07-point Edit trade-off, whereas validation-selected majority-vote smoothing ($w^* = 7$) yields negligible test change ($\le 0.02$ points).
+\end{abstract}
+
+\begin{keyword}
+Manufacturing action segmentation \sep Skeletal dynamics \sep MS-TCN++ \sep Temporal convolutional networks \sep Human--robot collaboration \sep HA4M dataset
+\end{keyword}
+
+\end{frontmatter}
+
+\section{Introduction}
+\label{sec:intro}
+
+Human--robot collaboration (HRC) in agile manufacturing relies on perception systems that continuously track operator activity rather than classifying pre-trimmed clips \citep{Romeo2025,Cicirelli2022}. Temporal action segmentation (TAS) addresses this requirement by predicting a discrete action label for every frame in an untrimmed sequence, recovering both action identity and start--end boundaries \citep{Ding2023Survey}. Accurate boundary localization enables collaborative robots to anticipate upcoming assembly operations, synchronize part handovers, and maintain safe workspace separation.
+
+\citet{Romeo2025} benchmarked six temporal segmentation architectures on the Human Action Multi-Modal Monitoring in Manufacturing (HA4M) dataset across Inflated 3D ConvNet (I3D) visual features and skeletal trajectories. Under the Cross-Subject protocol, transformer-based ASFormer achieved the strongest overall performance using combined RGB, RGBA, and Depth I3D embeddings, whereas the convolutional Multi-Stage Temporal Convolutional Network++ \citep[MS-TCN++;][]{Li2023MSTCNPP} ranked first among skeleton-based models using 69-dimensional upper-body skeletal coordinates (UpSkel). Skeleton-only modeling is particularly appealing for industrial deployment because it avoids storing identifiable RGB video, reduces sensitivity to ambient lighting changes, and shrinks the input footprint from multi-terabyte multimodal recordings to roughly 325~MB of compact joint trajectories \citep{Romeo2025,Cicirelli2022}.
+
+Despite these advantages, raw 3D joint positions present two practical limitations. First, static coordinates do not explicitly encode motion direction or inter-joint geometry: an operator's hand reaching toward a gear and retracting after placement can occupy nearly identical spatial coordinates, differing mainly in velocity, acceleration, and distance to the torso or head. Second, unnormalized joint coordinates span heterogeneous numerical ranges across spatial axes and subjects, which can cause unstable optimization across random weight initializations. Although dilated convolutions can learn temporal differences implicitly, rigorous experimental controls—equal training epochs, training-split-only normalization, multi-seed evaluation, and leakage-free post-processing—are essential to verify whether explicit kinematic and proximity features genuinely improve segmentation.
+
+To investigate these questions systematically, we conduct a controlled reproduction and component-wise ablation of Cross-Subject MS-TCN++ on HA4M UpSkel under an identical 100-epoch training budget. Specifically, we address four research questions:
+\begin{enumerate}
+    \item \textbf{RQ1 (Reproducibility and Seed Stability):} How consistently does the unnormalized 69-coordinate MS-TCN++ baseline reproduce \citet{Romeo2025} across multiple fixed random seeds under a uniform 100-epoch schedule?
+    \item \textbf{RQ2 (Feature Ablation):} What are the isolated and cumulative effects of training-only z-score standardization (69 dimensions), first-order velocity (138 dimensions), second-order acceleration (207 dimensions), and standardized hand-to-body Euclidean distances (211 dimensions)?
+    \item \textbf{RQ3 (Temporal Self-Attention):} Does inserting a multi-head temporal self-attention block before the classification head of each MS-TCN++ stage improve skeletal boundary segmentation under matched training budgets?
+    \item \textbf{RQ4 (Post-Processing and Protocol Auditing):} Does majority-vote smoothing selected on a subject-disjoint validation split improve Edit score and segmental F1, and how do evaluation conventions treat numeric background labels?
+\end{enumerate}
+
+The main contributions of this article are fourfold: (1) a controlled 100-epoch reproduction and multi-seed stability assessment of Cross-Subject MS-TCN++ on HA4M UpSkel, accompanied by verified split integrity and exact frame-count statistics (591,449 frames across 205 videos); (2) a five-stage feature ablation disentangling coordinate standardization, first- and second-order kinematics, and standardized hand-to-body proximity; (3) an empirical evaluation of per-stage temporal self-attention and validation-selected majority-vote smoothing; and (4) a frame-level confusion matrix and per-class precision/recall/F1 analysis across all 154,972 test frames, alongside an explicit audit of background-label handling.
+
+\section{Related Work}
+\label{sec:related}
+
+\subsection{Temporal Action Segmentation Architectures}
+Early deep temporal action segmentation models employed 1D dilated temporal convolutions to capture long-range temporal context at full frame resolution. \citet{AbuFarha2019} introduced MS-TCN, stacking multi-stage dilated residual blocks to iteratively refine frame probabilities and suppress over-segmentation. \citet{Li2023MSTCNPP} extended this framework in MS-TCN++ by introducing a dual-dilated prediction generation stage that combines small and large dilation factors simultaneously. Subsequent convolutional variants focused on boundary precision: \citet{Wang2020BCN} proposed Boundary-Aware Cascade Networks (BCN) with adaptive receptive fields and barrier pooling for ambiguous transitions, while \citet{Singhania2023C2FTCN} introduced C2F-TCN using coarse-to-fine temporal encoder--decoder ensembles.
+
+More recently, transformer architectures adapted scaled dot-product self-attention \citep{Vaswani2017} for dense temporal segmentation. \citet{Yi2021ASFormer} proposed ASFormer, pairing dilated temporal convolutions with windowed local attention, and \citet{Bahrami2023LTContext} developed LTContext to integrate windowed local context with sparse long-term attention. As surveyed by \citet{Ding2023Survey} and benchmarked on HA4M by \citet{Romeo2025}, attention-heavy architectures excel on high-dimensional visual I3D features but tend to overfit low-dimensional skeletal sequences, where purely convolutional MS-TCN++ remains more accurate and substantially faster to train.
+
+\subsection{Assembly Benchmarks and Skeleton-Based Segmentation}
+Standard TAS benchmarks such as Breakfast and 50Salads focus on kitchen activities rather than industrial assembly. To study procedural manufacturing tasks, \citet{Sener2022Assembly101} introduced Assembly101, a multi-view dataset of toy vehicle assembly and disassembly recorded in a single environment, while \citet{Schoonbeek2024IndustReal} released IndustReal to evaluate procedural step recognition and execution errors in egocentric industrial-like assembly. On production-line video, \citet{Myers2023HandGuided} explored hand-guided high-resolution feature enhancement for atomic assembly segmentation, and \citet{Indris2025} evaluated supervised I3D and self-supervised SPOT models on the Undercover Actions (UA) dataset.
+
+For skeleton-based segmentation, \citet{Filtjens2022STGCN} proposed multi-stage spatial-temporal graph convolutional networks (MS-GCN), demonstrating that explicit kinematic modeling reduces appearance and background sensitivity. \citet{Cicirelli2022} introduced the HA4M dataset, capturing 41 subjects assembling an Epicyclic Gear Train (EGT) across two laboratory setups using synchronized RGB, depth, infrared, point clouds, and Azure Kinect skeletal tracks, and \citet{Romeo2025} established the Cross-Subject and Cross-Location benchmarks reproduced here. Table~\ref{tab:literature} summarizes these representative studies in relation to the present work.
+
+\begin{table}[tbp]
+\centering
+\caption{Comparison of representative temporal action segmentation and manufacturing assembly studies.}
+\label{tab:literature}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{@{}p{2.9cm}p{2.5cm}p{2.7cm}p{2.4cm}X@{}}
+\toprule
+\textbf{Study} & \textbf{Method} & \textbf{Dataset} & \textbf{Modality} & \textbf{Metrics and Key Finding} \\
+\midrule
+\citet{AbuFarha2019} & MS-TCN & 50Salads, GTEA, Breakfast & I3D RGB / flow & Acc, Edit, F1@\{10,25,50\}; multi-stage refinement suppresses over-segmentation \\
+\citet{Li2023MSTCNPP} & MS-TCN++ & 50Salads, GTEA, Breakfast & I3D RGB / flow & Acc, Edit, F1@\{10,25,50\}; dual-dilated generation stage improves boundary accuracy \\
+\citet{Wang2020BCN} & BCN & 50Salads, GTEA, Breakfast & I3D RGB / flow & Acc, Edit, F1@\{10,25,50\}; barrier pooling resolves ambiguous boundary frames \\
+\citet{Singhania2023C2FTCN} & C2F-TCN & 50Salads, GTEA, Breakfast & I3D RGB / flow & Acc, Edit, F1@\{10,25,50\}; coarse-to-fine ensemble reduces fragmentation \\
+\citet{Yi2021ASFormer} & ASFormer & 50Salads, GTEA, Breakfast & I3D RGB / flow & Acc, Edit, F1@\{10,25,50\}; local attention strengthens long-range RGB modeling \\
+\citet{Bahrami2023LTContext} & LTContext & Breakfast, Assembly101 & I3D / TSM & Acc, Edit, F1@\{10,25,50\}; sparse long-term attention lowers compute cost \\
+\citet{Filtjens2022STGCN} & MS-GCN & PKU-MMD, HuGaDB, FOG & 3D Skeleton & Acc, Edit, F1@\{10,25,50\}; multi-stage graph convolutions aid skeleton TAS \\
+\citet{Sener2022Assembly101} & MS-TCN++, C2F-TCN & Assembly101 & Multi-view RGB & Top-1 / mAP / F1; multi-view procedural benchmark at a single location \\
+\citet{Myers2023HandGuided} & Hand-guided TAS & Robotics assembly (private) & RGB + hand crops & Acc, Edit, F1; hand-centric features improve fine atomic action boundaries \\
+\citet{Schoonbeek2024IndustReal} & Step recognition & IndustReal & Egocentric RGB & Procedure mAP / F1; models execution errors and unseen mistakes \\
+\citet{Indris2025} & I3D, SPOT & Undercover Actions & Assembly-line RGB & mAP@0.1:0.7; 85\% supervised and 65\% using 10\% labeled data \\
+\citet{Romeo2025} & 6 TAS architectures & HA4M (C-Sub, C-Loc) & I3D, UpSkel, ArmSkel & Acc, Edit, F1@\{60,70,80\}; MS-TCN++ best on UpSkel (94.92\% Acc) \\
+\textbf{Present work} & \textbf{MS-TCN++ ablation} & \textbf{HA4M (C-Sub split 1)} & \textbf{UpSkel (69--211)} & \textbf{100-epoch controlled ablation isolating z-scoring, kinematics, and attention} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Materials and Methods}
+\label{sec:methods}
+
+\subsection{Problem Formulation}
+Given a sequence of frame-level skeletal feature vectors $X = \{x_1, x_2, \dots, x_T\} \in \mathbb{R}^{D \times T}$ of length $T$ frames and channel dimension $D$, temporal action segmentation predicts a sequence of discrete labels $\hat{Y} = \{\hat{y}_1, \hat{y}_2, \dots, \hat{y}_T\}$, where $\hat{y}_t \in \{0, 1, \dots, 12\}$. Class~$0$ represents background frames outside any assembly operation, while classes~$1$--$12$ denote the 12 Epicyclic Gear Train assembly actions defined in HA4M \citep{Cicirelli2022}.
+
+\subsection{Dataset Characterization and Split Integrity}
+We utilize the publicly released HA4M UpSkel skeletal feature archive and frame-level ground-truth annotations \citep{Cicirelli2022,HA4MfeaturesRepo}. The dataset captures 41 subjects performing an Epicyclic Gear Train assembly task recorded by an Azure Kinect sensor across two laboratory environments. Whereas the full multimodal HA4M release totals approximately 4.2~TB, the UpSkel feature archive (323.34~MB) and ground-truth labels (1.54~MB) occupy roughly 325~MB.
+
+Following the official Cross-Subject split (\texttt{split1}) of \citet{Romeo2025}, the 205 annotated videos are partitioned into 152 training sequences and 53 test sequences with disjoint subjects. Programmatic checks verified zero train--test video overlap and zero frame-count mismatches between feature tensors and ground-truth files across all 205 videos. Exact sequence lengths computed directly from the source UpSkel arrays total 436,477 training frames and 154,972 test frames (591,449 frames total), with individual sequence durations spanning 997 to 7,262 frames (median 2,851 frames). Table~\ref{tab:dataset} summarizes these verified dataset properties, and Fig.~\ref{fig:protocol} outlines the overall experimental pipeline.
+
+\begin{table}[tbp]
+\centering
+\caption{Verified HA4M UpSkel Cross-Subject dataset properties.}
+\label{tab:dataset}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{@{}p{4.8cm}X@{}}
+\toprule
+\textbf{Dataset Property} & \textbf{Verified Value} \\
+\midrule
+Assembly task & Epicyclic Gear Train (12 assembly actions + background) \\
+Subjects / annotated videos & 41 subjects / 205 videos \\
+Cross-Subject split (\texttt{split1}) & 152 training videos / 53 test videos (0 overlapping videos) \\
+Internal validation split (subject-disjoint) & 110 sub-train videos / 42 validation videos \\
+Feature--label alignment & 0 frame-count mismatches across all 205 videos \\
+Total frames (train / test / all) & 436,477 / 154,972 / 591,449 \\
+Video duration in frames (min / median / max) & 997 / 2,851 / 7,262 \\
+Original and expanded feature dimensions & 69 (Raw-69, Norm-69) $\rightarrow$ 138 (Vel-138) $\rightarrow$ 207 (Acc-207) $\rightarrow$ 211 (Full-211) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.88\textwidth]{fig_protocol_overview.png}
+\caption{Controlled experimental pipeline on the HA4M Cross-Subject split, illustrating the five-stage feature ablation, uniform 100-epoch MS-TCN++ training, per-stage attention comparison, and validation-selected smoothing.}
+\label{fig:protocol}
+\end{figure}
+
+\subsection{Baseline MS-TCN++ Architecture and Seed Control}
+We employ the official MS-TCN2 implementation \citep{MSTCN2Repo,Li2023MSTCNPP} configured to match \citet{Romeo2025}. The network comprises one prediction-generation stage with 11 dual-dilated temporal convolutional layers followed by three refinement stages of 10 dilated residual layers each, using 64 feature maps per layer. Every stage outputs frame-wise class probabilities supervised by cross-entropy plus truncated mean-squared error (T-MSE) temporal smoothing loss ($\lambda = 0.15, \tau = 4$). All models are trained on an NVIDIA Tesla T4 GPU with Adam (learning rate $5 \times 10^{-4}$, batch size 1 video) for an identical budget of \textbf{100 epochs}.
+
+Because the upstream repository fixes a single internal random seed, our execution wrapper programmatically overrides the seed across Python, NumPy, and PyTorch (with deterministic cuDNN settings) and isolates every run in a separate output directory. Due to compute-budget constraints, the baseline (\textit{Raw-69}) and full representation (\textit{Full-211}) were evaluated across three fixed seeds ($\{42, 123, 456\}$) to quantify run-to-run variance, whereas the intermediate ablation steps and attention extension were evaluated on seed 42 for direct head-to-head comparison.
+
+\subsection{Controlled Skeletal Feature Ablation}
+Before engineering derived features, we verified the channel ordering of the $(69, T)$ UpSkel arrays by comparing consecutive-joint temporal bone-length standard deviations under $(23, 3, T)$ versus $(3, 23, T)$ reshapes, confirming the $(23, 3, T)$ joint-major layout. We construct five incremental representations strictly from UpSkel without additional sensors (Fig.~\ref{fig:upskel}):
+
+\begin{enumerate}
+    \item \textbf{Raw-69 (Baseline):} Unnormalized 3D coordinates of 23 upper-body joints (69 channels).
+    \item \textbf{Norm-69 (Standardized Coordinates):} Channel-wise z-score normalization using mean $\mu_{\text{train}}$ and standard deviation $\sigma_{\text{train}}$ computed strictly over the 152 training videos:
+    \begin{equation}
+        X_{\text{norm}} = \frac{X - \mu_{\text{train}}}{\sigma_{\text{train}} + \epsilon}, \quad \epsilon = 10^{-8}.
+    \end{equation}
+    \item \textbf{Vel-138 (+ Velocity):} Concatenation of $X_{\text{norm}}$ and first-order temporal differences computed independently within each sequence (with $V_1 = 0$):
+    \begin{equation}
+        V_t = X_{\text{norm}, t} - X_{\text{norm}, t-1} \quad (t \ge 2), \quad V_1 = 0.
+    \end{equation}
+    \item \textbf{Acc-207 (+ Acceleration):} Concatenation of $[X_{\text{norm}}; V; A]$, where second-order temporal differences capture movement onset and braking:
+    \begin{equation}
+        A_t = V_t - V_{t-1} \quad (t \ge 2), \quad A_1 = 0.
+    \end{equation}
+    \item \textbf{Full-211 (+ Standardized Spatial Proximity):} Concatenation of $[X_{\text{norm}}; V; A; D_{\text{norm}}]$, appending four Euclidean distances computed from the raw 3D coordinates between the left/right hands (joint indices 10 and 15) and the chest (index 2) and head (index 22). Each distance channel is z-score standardized using training-split distance statistics $(\mu_{d,\text{train}}, \sigma_{d,\text{train}})$.
+\end{enumerate}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.86\textwidth]{fig_upskel_anatomy.png}
+\caption{Schematic of the 23-joint UpSkel upper-body representation with the four hand-to-chest and hand-to-head proximity distances (left) and the incremental feature dimensions across the five ablation stages (right).}
+\label{fig:upskel}
+\end{figure}
+
+\subsection{Temporal Self-Attention Extension}
+To assess whether global intra-stage attention complements dilated convolutions under identical training budgets, we insert a 4-head \texttt{TemporalSelfAttention} module (64 channels, $1\times 1$ $Q/K/V$ projections, scaled dot-product attention over $T$, output projection, residual connection, and LayerNorm) immediately before the final $1\times 1$ classification convolution of every MS-TCN++ stage (\textit{Full-211+Attn}). Isolated output directories ensure that attention predictions never overwrite feature-only outputs.
+
+\subsection{Validation-Driven Smoothing and Evaluation Protocol}
+Following \citet{Romeo2025}, we report frame-wise Accuracy, normalized Levenshtein Edit score, and segmental F1 at IoU thresholds $\{0.60, 0.70, 0.80\}$. To select post-processing hyperparameters without test-set leakage, we partition the 152 training videos into a subject-disjoint internal validation split (110 sub-train videos, 42 validation videos), train \textit{Full-211} (seed 42) on the sub-train set, and select the odd majority-vote window $w^* \in \{1, 3, 5, 7\}$ maximizing validation F1@0.80 and Edit score ($w^* = 7$). All windows are then evaluated across all three seeds of \textit{Raw-69} and \textit{Full-211} on the held-out 53-video test set.
+
+We also examine background-class handling in the official MS-TCN2 evaluation script. While MS-TCN2 skips segments matching the literal string \texttt{"background"}, HA4M ground-truth files encode background frames as numeric \texttt{"0"} and the evaluator compares predicted and ground-truth sequences directly without remapping through \texttt{mapping.txt}. We run both identity (\texttt{0..12}) and \texttt{mapping.txt}-updated (\texttt{0 $\rightarrow$ background}) evaluations to verify protocol consistency.
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Controlled Reproduction and Feature Ablation}
+Table~\ref{tab:ablation} summarizes the 100-epoch Cross-Subject evaluation across all six configurations, distinguishing three-seed mean $\pm$ standard deviation runs (\textit{Raw-69} and \textit{Full-211}) from single-seed runs (seed 42 for \textit{Norm-69}, \textit{Vel-138}, \textit{Acc-207}, and \textit{Full-211+Attn}). Table~\ref{tab:seed42} reports the exact seed-42 head-to-head progression alongside all individual seed results. Fig.~\ref{fig:ablation_bars} visualizes the ablation comparison, and Fig.~\ref{fig:training_curves} plots the training cross-entropy + T-MSE loss and frame accuracy curves recorded directly from the 100-epoch logs.
+
+Two findings emerge clearly. First, raw unnormalized coordinates (\textit{Raw-69}) exhibit slow initial convergence (epoch-1 loss of 94.83 vs.\ 5.9--6.2 for normalized inputs on seed 42) and pronounced seed sensitivity: seed 123 falls to 81.19\% accuracy and 51.38\% F1@0.80, inflating cross-seed variance (89.79 $\pm$ 7.45\% accuracy). Training-only standardization eliminates this instability, raising \textit{Full-211} to 95.95 $\pm$ 0.32\% accuracy (+6.16 points) and 85.26 $\pm$ 3.05\% F1@0.80 (+19.52 points) while reducing accuracy variance by more than an order of magnitude. Second, in the matched seed-42 comparison, z-scoring (\textit{Norm-69}) yields the single largest improvement (+11.36 F1@0.80 over \textit{Raw-69} seed 42), while adding first-order velocity (\textit{Vel-138}) achieves the highest single-seed scores overall (96.53\% accuracy, 96.22\% Edit, 87.62\% F1@0.80). Adding temporal self-attention (\textit{Full-211+Attn}) raises seed-42 F1@0.80 from 81.99\% to 86.15\% (+4.16 points) and accuracy to 96.37\%, at a 1.07-point reduction in Edit score (95.07\% vs.\ 96.14\%).
+
+\begin{table}[tbp]
+\centering
+\caption{Controlled Cross-Subject MS-TCN++ results on HA4M UpSkel (100 epochs, \%). Mean $\pm$ std is reported for $n=3$ seeds (\{42, 123, 456\}); single-run values are reported for $n=1$ (seed 42).}
+\label{tab:ablation}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{@{}Xccccccc@{}}
+\toprule
+\textbf{Configuration} & \textbf{Dim} & \textbf{Seeds} & \textbf{Acc} & \textbf{Edit} & \textbf{F1@0.60} & \textbf{F1@0.70} & \textbf{F1@0.80} \\
+\midrule
+Raw-69 (Baseline) & 69 & 3 & 89.79 $\pm$ 7.45 & 93.02 $\pm$ 4.17 & 83.66 $\pm$ 8.97 & 76.50 $\pm$ 11.56 & 65.74 $\pm$ 12.45 \\
+Norm-69 (Z-scored) & 69 & 1 (s=42) & 96.00 & 95.08 & 93.28 & 90.20 & 84.90 \\
+Vel-138 (+ Velocity) & 138 & 1 (s=42) & 96.53 & 96.22 & 94.84 & 91.97 & 87.62 \\
+Acc-207 (+ Accel.) & 207 & 1 (s=42) & 96.38 & 95.61 & 93.78 & 90.34 & 85.54 \\
+Full-211 (+ Distances) & 211 & 3 & 95.95 $\pm$ 0.32 & 96.02 $\pm$ 1.09 & 94.32 $\pm$ 1.56 & 90.76 $\pm$ 2.04 & 85.26 $\pm$ 3.05 \\
+Full-211+Attn & 211 & 1 (s=42) & 96.37 & 95.07 & 94.03 & 92.31 & 86.15 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[tbp]
+\centering
+\caption{Head-to-head seed-42 incremental ablation and per-seed breakdown for Raw-69 and Full-211 (100 epochs, \%). Best seed-42 values are shown in bold.}
+\label{tab:seed42}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\textwidth}{@{}Xcccccc@{}}
+\toprule
+\textbf{Configuration (Seed)} & \textbf{Dim} & \textbf{Accuracy} & \textbf{Edit} & \textbf{F1@0.60} & \textbf{F1@0.70} & \textbf{F1@0.80} \\
+\midrule
+Raw-69 (seed 42) & 69 & 94.16 & 94.97 & 89.44 & 83.35 & 73.54 \\
+Raw-69 (seed 123) & 69 & 81.19 & 88.23 & 73.33 & 63.15 & 51.38 \\
+Raw-69 (seed 456) & 69 & 94.02 & 95.87 & 88.20 & 82.98 & 72.30 \\
+\midrule
+Norm-69 (seed 42) & 69 & 96.00 & 95.08 & 93.28 & 90.20 & 84.90 \\
+Vel-138 (seed 42) & 138 & \textbf{96.53} & \textbf{96.22} & \textbf{94.84} & 91.97 & \textbf{87.62} \\
+Acc-207 (seed 42) & 207 & 96.38 & 95.61 & 93.78 & 90.34 & 85.54 \\
+Full-211 (seed 42) & 211 & 95.60 & 96.14 & 92.92 & 88.82 & 81.99 \\
+Full-211 (seed 123) & 211 & 96.21 & 97.04 & 96.01 & 92.88 & 88.02 \\
+Full-211 (seed 456) & 211 & 96.04 & 94.87 & 94.02 & 90.57 & 85.77 \\
+Full-211+Attn (seed 42) & 211 & 96.37 & 95.07 & 94.03 & \textbf{92.31} & 86.15 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.84\textwidth]{fig_ablation_bars.png}
+\caption{Cross-Subject MS-TCN++ ablation results (100 epochs; mean $\pm$ std over 3 seeds for \texttt{raw69} and \texttt{full211}, and seed 42 for intermediate and attention variants) on HA4M.}
+\label{fig:ablation_bars}
+\end{figure}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.86\textwidth]{fig_training_curves.png}
+\caption{Training cross-entropy + T-MSE loss (left) and frame-wise training accuracy (right) recorded directly from the 100-epoch MS-TCN++ logs (seed 42).}
+\label{fig:training_curves}
+\end{figure}
+
+\subsection{Comparison with Published HA4M Baselines}
+Table~\ref{tab:romeo_comp} places our skeleton-only MS-TCN++ configurations alongside the published Cross-Subject baselines from \citet{Romeo2025}: their target UpSkel MS-TCN++ benchmark, their best overall multimodal model (ASFormer on RGB+RGBA+Depth I3D embeddings), and their skeleton transformer baseline (LTContext on ArmSkel). Across three seeds, \textit{Full-211} outperforms \citet{Romeo2025}'s UpSkel MS-TCN++ across all five metrics (+1.03 accuracy, +1.74 Edit, +1.75 F1@0.60, +2.19 F1@0.70, and +3.41 F1@0.80) and edges their 3072-dimensional multimodal ASFormer in frame accuracy (95.95\% vs.\ 95.77\%), while ASFormer retains higher Edit (97.69\%) and F1@0.80 (89.24\%) at approximately $56\times$ the training cost of MS-TCN++ reported in \citet{Romeo2025} (77,807.81~s vs.\ 1,382.89~s).
+
+\begin{table}[tbp]
+\centering
+\caption{Comparison against published Cross-Subject HA4M baselines from \citet{Romeo2025} (\%). Best values per column are in bold.}
+\label{tab:romeo_comp}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{@{}p{4.3cm}Xccccc@{}}
+\toprule
+\textbf{Model} & \textbf{Input Modality} & \textbf{Acc} & \textbf{Edit} & \textbf{F1@0.60} & \textbf{F1@0.70} & \textbf{F1@0.80} \\
+\midrule
+LTContext \citep{Romeo2025} & ArmSkel (42 dims) & 30.45 & 20.69 & 1.04 & 0.23 & 0.10 \\
+MS-TCN++ \citep{Romeo2025} & UpSkel (69 dims) & 94.92 & 94.28 & 92.57 & 88.57 & 81.85 \\
+ASFormer \citep{Romeo2025} & I3D RGB+RGBA+Depth (3072) & 95.77 & \textbf{97.69} & 94.72 & \textbf{93.14} & \textbf{89.24} \\
+\midrule
+Ours: MS-TCN++ (Raw-69, 3 seeds) & UpSkel (69 dims) & 89.79 & 93.02 & 83.66 & 76.50 & 65.74 \\
+Ours: MS-TCN++ (Vel-138, seed 42) & UpSkel + Norm + Vel (138) & \textbf{96.53} & 96.22 & \textbf{94.84} & 91.97 & 87.62 \\
+Ours: MS-TCN++ (Full-211, 3 seeds) & UpSkel + Kin. + Dist (211) & 95.95 & 96.02 & 94.32 & 90.76 & 85.26 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Validation-Selected Smoothing and Background Protocol}
+Table~\ref{tab:smoothing} and Fig.~\ref{fig:smoothing} present majority-vote smoothing across windows $w \in \{1, 3, 5, 7\}$ on the three-seed \textit{Full-211} test predictions. Although $w^* = 7$ maximized validation scores on the 42-video internal split, test-set performance changes negligibly across all windows: Accuracy remains 95.95\%, Edit moves from 96.02\% to 96.01\%, and F1@0.80 moves from 85.26\% to 85.27\%. On seeds 42 and 456, smoothing alters zero segment boundaries, confirming that MS-TCN++'s three 10-layer refinement stages and T-MSE loss already eliminate single-frame prediction flicker when trained on standardized features.
+
+As expected from the evaluation-script audit, updating the label-mapping file so class~0 maps to \texttt{"background"} produces identical values to identity 0--12 mapping (Table~\ref{tab:smoothing}), because MS-TCN2's evaluator checks predicted and ground-truth tokens directly against the literal \texttt{"background"} label string rather than remapping numeric \texttt{"0"} tokens. All reported Edit and segmental F1 metrics therefore adhere consistently to the 13-class HA4M evaluation convention.
+
+\begin{table}[tbp]
+\centering
+\caption{Majority-vote temporal smoothing on \textit{Full-211} test predictions (mean $\pm$ std over 3 seeds, \%) and background-mapping sensitivity check.}
+\label{tab:smoothing}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{@{}Xccccc@{}}
+\toprule
+\textbf{Post-Processing / Mapping Setting} & \textbf{Acc} & \textbf{Edit} & \textbf{F1@0.60} & \textbf{F1@0.70} & \textbf{F1@0.80} \\
+\midrule
+Full-211 ($w = 1$, unsmoothed) & 95.95 $\pm$ 0.32 & 96.02 $\pm$ 1.09 & 94.32 $\pm$ 1.56 & 90.76 $\pm$ 2.04 & 85.26 $\pm$ 3.05 \\
+Full-211 ($w = 3$) & 95.95 $\pm$ 0.32 & 96.01 $\pm$ 1.09 & 94.34 $\pm$ 1.60 & 90.78 $\pm$ 2.07 & 85.27 $\pm$ 3.07 \\
+Full-211 ($w = 5$) & 95.95 $\pm$ 0.32 & 96.01 $\pm$ 1.09 & 94.34 $\pm$ 1.60 & 90.78 $\pm$ 2.07 & 85.27 $\pm$ 3.07 \\
+Full-211 ($w = 7$, val-selected $w^*$) & 95.95 $\pm$ 0.32 & 96.01 $\pm$ 1.09 & 94.34 $\pm$ 1.60 & 90.78 $\pm$ 2.07 & 85.27 $\pm$ 3.07 \\
+\midrule
+Full-211 (class 0 $\rightarrow$ \texttt{"background"}) & 95.95 $\pm$ 0.32 & 96.02 $\pm$ 1.09 & 94.32 $\pm$ 1.56 & 90.76 $\pm$ 2.04 & 85.26 $\pm$ 3.05 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.60\textwidth]{fig_smoothing_ablation.png}
+\caption{Effect of majority-vote window $w \in \{1, 3, 5, 7\}$ on Edit score, F1@0.80, and Frame Accuracy for \textit{Full-211} predictions (mean $\pm$ std over 3 seeds).}
+\label{fig:smoothing}
+\end{figure}
+
+\subsection{Confusion Matrix and Per-Class Action Analysis}
+Fig.~\ref{fig:cm} displays the row-normalized confusion matrix aggregated across all 154,972 test frames from the best \textit{Full-211} model (seed 123: 96.21\% accuracy, 97.04\% Edit, 88.02\% F1@0.80), and Table~\ref{tab:perclass} details per-class precision, recall, F1, and frame support. Eleven of the 12 assembly operations exceed 93\% frame F1, reaching 98.12\% on Class~9 (\textit{Block 2 on Block 1}, 43,367 frames) and 97.14\% on Class~12 (\textit{Allen key and screws}, 22,154 frames). The lowest foreground recall occurs on Class~4 (\textit{Carrier shaft}: 89.62\%, with 7\% of frames confused with Class~9), while Class~8 (\textit{Ring gear}) records the lowest foreground precision (89.68\%, receiving 4\% spillover from Class~7 and 3\% from background).
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.62\textwidth]{fig_confusion_matrix_real.png}
+\caption{Row-normalized frame-level confusion matrix computed from actual Cross-Subject test predictions of \textit{Full-211} MS-TCN++ (seed 123, 154,972 frames).}
+\label{fig:cm}
+\end{figure}
+
+\begin{table}[tbp]
+\centering
+\caption{Per-class frame precision, recall, F1 (\%), and frame support from actual \textit{Full-211} test predictions (seed 123, 154,972 frames).}
+\label{tab:perclass}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}cXrrrr@{}}
+\toprule
+\textbf{ID} & \textbf{HA4M Action Description} & \textbf{Precision (\%)} & \textbf{Recall (\%)} & \textbf{Frame F1 (\%)} & \textbf{Support} \\
+\midrule
+0 & Background & 93.32 & 88.34 & 90.77 & 4,350 \\
+1 & Pick up and place carrier & 96.70 & 95.71 & 96.20 & 4,964 \\
+2 & Pick up and place gear bearings ($\times 3$) & 96.28 & 95.25 & 95.76 & 10,033 \\
+3 & Pick up and place planet gears ($\times 3$) & 95.10 & 95.59 & 95.34 & 11,380 \\
+4 & Pick up and place carrier shaft & 95.52 & 89.62 & 92.48 & 8,740 \\
+5 & Pick up and place sun shaft & 94.49 & 96.46 & 95.46 & 5,445 \\
+6 & Pick up and place sun gear & 95.06 & 95.51 & 95.28 & 4,812 \\
+7 & Pick up and place sun gear bearing & 96.05 & 93.44 & 94.73 & 5,152 \\
+8 & Pick up and place ring gear & 89.68 & 96.86 & 93.13 & 7,351 \\
+9 & Pick up Block 2 and place on Block 1 & 97.81 & 98.44 & 98.12 & 43,367 \\
+10 & Pick up and place cover & 95.18 & 96.62 & 95.89 & 9,259 \\
+11 & Pick up and place screws ($\times 2$) & 96.00 & 97.31 & 96.65 & 17,965 \\
+12 & Pick up Allen key, turn screws, return key & 97.98 & 96.32 & 97.14 & 22,154 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Mechanistic Interpretation of Ablation and Attention Findings}
+Enforcing uniform 100-epoch training budgets and zero-leakage normalization clarifies which derived signals actually drive skeletal segmentation quality. Training-set z-score standardization (\textit{Norm-69}) eliminates the high initial loss and seed-123 under-convergence observed with raw coordinates, improving seed-42 F1@0.80 by +11.36 percentage points. Appending first-order velocity (\textit{Vel-138}) supplies explicit directional motion cues that disambiguate reaching from retracting trajectories, yielding the highest single-seed scores across all metrics (96.53\% accuracy, 96.22\% Edit, 87.62\% F1@0.80). By contrast, including second-order acceleration (\textit{Acc-207}) and hand-to-body distances (\textit{Full-211}) slightly reduces seed-42 scores relative to \textit{Vel-138}, likely due to higher-frequency frame-to-frame derivative noise; nonetheless, \textit{Full-211} maintains low cross-seed variance (95.95 $\pm$ 0.32\% accuracy) and clearly outperforms the unnormalized baseline across three seeds.
+
+Under matched 100-epoch training on standardized 211-dimensional inputs, inserting per-stage temporal self-attention (\textit{Full-211+Attn}) improves seed-42 F1@0.80 (+4.16 points) and accuracy (+0.77 points) relative to \textit{Full-211}, while trading off 1.07 points in Edit score. This indicates that global temporal attention helps sharpen overlap ratios for well-segmented actions when features are properly normalized, though it introduces minor sequence-order fragmentation and still trails the simpler \textit{Vel-138} configuration.
+
+\subsection{Strengths, Limitations, and Future Directions}
+The principal strengths of this study are its uniform 100-epoch training schedule, leakage-free training-set normalization (extending to all distance channels), verified joint-major array layout, isolated per-seed execution, validation-selected post-processing, and genuine frame-level confusion analysis. Four methodological limitations merit attention:
+\begin{itemize}
+    \item \textbf{Partial multi-seed coverage:} While \textit{Raw-69} and \textit{Full-211} were evaluated across three fixed seeds, intermediate ablation steps (\textit{Norm-69}, \textit{Vel-138}, \textit{Acc-207}, \textit{Full-211+Attn}) were constrained to seed 42; multi-seed evaluation of \textit{Vel-138} and \textit{Full-211+Attn} is a priority next step.
+    \item \textbf{Single-protocol scope:} Experiments evaluate the Cross-Subject split; Cross-Location generalization across varying camera setups and lighting (\texttt{C-Loc12}, \texttt{C-Loc21}, \texttt{C-SubNew}) remains to be tested.
+    \item \textbf{Object-agnostic sensing:} Skeletal trajectories capture operator kinematics but cannot directly observe small fasteners or part orientations, explaining residual confusion between visually similar placement steps (e.g., carrier shaft vs.\ block placement in Fig.~\ref{fig:cm}).
+    \item \textbf{Background filtering in evaluation:} Because MS-TCN2's evaluation script filters literal \texttt{"background"} tokens rather than remapping numeric \texttt{"0"} labels, explicit foreground-only evaluation requires modifying the evaluator directly.
+\end{itemize}
+
+\subsection{Ethical, Safety, and Deployment Considerations}
+For industrial human--robot collaboration, frame-level action predictions should serve as high-level context cues rather than direct safety triggers: boundary errors or class confusions (such as misclassifying shaft insertion) must always be mediated by certified safety-rated hardware (force/torque limiting and safety scanners) and conservative robot fallback behaviors. Furthermore, although skeleton-only representations avoid capturing identifiable facial or RGB video, continuous kinematic logs can still expose operator pace and ergonomic habits, requiring transparent worker consent, strict access controls, and safeguards against punitive performance monitoring.
+
+\section{Conclusions}
+\label{sec:conclusions}
+
+We presented a controlled 100-epoch reproduction and feature ablation of Cross-Subject MS-TCN++ on the HA4M UpSkel dataset. Across three fixed random seeds, replacing raw 69-dimensional coordinates (89.79 $\pm$ 7.45\% accuracy, 65.74 $\pm$ 12.45\% F1@0.80) with our 211-dimensional standardized kinematic and proximity representation stabilizes training and achieves 95.95 $\pm$ 0.32\% accuracy, 96.02 $\pm$ 1.09\% Edit score, and 85.26 $\pm$ 3.05\% F1@0.80, exceeding the published UpSkel benchmark of \citet{Romeo2025}. Component-wise ablations on seed 42 reveal that training-only z-score normalization and first-order velocity (\textit{Vel-138}: 96.53\% accuracy, 87.62\% F1@0.80) drive the primary gains, per-stage self-attention trades Edit score for higher F1@0.80, and majority-vote smoothing adds negligible benefit beyond MS-TCN++'s internal refinement stages. Future work will extend multi-seed evaluation to \textit{Vel-138} and Cross-Location generalization protocols.
+
+\section*{CRediT Authorship Contribution Statement}
+\textbf{Muhammad Saad Khan:} Conceptualization, Methodology, Software, Investigation, Validation, Formal analysis, Visualization, Writing -- review \& editing.
+\textbf{Tania Khawar:} Conceptualization, Methodology, Data curation, Investigation, Writing -- original draft, Writing -- review \& editing.
+
+\section*{Declaration of Competing Interest}
+The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Declaration of Generative AI and AI-Assisted Technologies in the Writing Process}
+During the preparation of this work, the authors used generative AI assistance for language polishing, LaTeX formatting, and experiment-pipeline structuring. After using this tool, the authors reviewed and edited all content, verified all experimental logs, CSVs, figures, and citations, and take full responsibility for the content of the published article.
+
+\section*{Data Availability}
+The HA4M dataset and UpSkel features are publicly available through the original dataset repository \citep{Cicirelli2022,HA4MfeaturesRepo}. All experiment notebooks, training logs, evaluation CSVs, and figure generation scripts from this study are archived at \url{https://github.com/Saadoxyz/DL_project}.
+
+\section*{Acknowledgments}
+Computational experiments were conducted on Google Colaboratory using NVIDIA Tesla T4 GPUs. The authors thank the creators of HA4M \citep{Cicirelli2022}, \citet{Romeo2025}, and the MS-TCN2 codebase \citep{MSTCN2Repo} for releasing their data and implementations.
+
+\bibliographystyle{elsarticle-harv}
+{\footnotesize
+\bibliography{references}
+}
+
+\end{document}
