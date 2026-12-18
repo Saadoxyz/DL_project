@@ -1,0 +1,8 @@
+Controlled Feature Ablation of Skeletal Dynamics and Spatial Proximity for Manufacturing Action Segmentation Using Multi-Stage Temporal Convolutional Networks
+
+Highlights (for Elsevier Editorial Manager submission — max 85 characters per bullet):
+- Controlled 100-epoch MS-TCN++ ablation on HA4M Cross-Subject UpSkel features.
+- Full 211-dim kinematics beats 69-dim raw baseline across 3 seeds (+19.5 F1@80).
+- Train-only z-scoring and velocity drive the primary segmentation gains.
+- Per-stage self-attention improves seed-42 F1@0.80 (+4.16) but lowers Edit.
+- Quantifies validation smoothing, per-class F1, and background-label handling.

@@ -1,0 +1,13 @@
+metric,value
+train_videos,152
+test_videos,53
+mismatches,0
+train_frames,436477
+test_frames,154972
+total_frames,591449
+min_frames,997
+median_frames,2851
+max_frames,7262
+subtrain_videos,110
+val_videos,42
+best_val_window,7

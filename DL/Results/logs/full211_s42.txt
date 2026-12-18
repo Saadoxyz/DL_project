@@ -1,0 +1,200 @@
+2026-12-18 13:46:37.432 +00:00 | INFO     | model:train:168 - [epoch 1]: epoch loss = 6.267956,   acc = 0.472533
+[epoch 1]: epoch loss = 6.267956,   acc = 0.472533
+2026-12-18 13:46:46.065 +00:00 | INFO     | model:train:168 - [epoch 2]: epoch loss = 3.498773,   acc = 0.752514
+[epoch 2]: epoch loss = 3.498773,   acc = 0.752514
+2026-12-18 13:46:54.800 +00:00 | INFO     | model:train:168 - [epoch 3]: epoch loss = 2.792408,   acc = 0.806125
+[epoch 3]: epoch loss = 2.792408,   acc = 0.806125
+2026-12-18 13:47:03.708 +00:00 | INFO     | model:train:168 - [epoch 4]: epoch loss = 2.547877,   acc = 0.831826
+[epoch 4]: epoch loss = 2.547877,   acc = 0.831826
+2026-12-18 13:47:12.128 +00:00 | INFO     | model:train:168 - [epoch 5]: epoch loss = 2.423392,   acc = 0.851369
+[epoch 5]: epoch loss = 2.423392,   acc = 0.851369
+2026-12-18 13:47:20.981 +00:00 | INFO     | model:train:168 - [epoch 6]: epoch loss = 1.971164,   acc = 0.888145
+[epoch 6]: epoch loss = 1.971164,   acc = 0.888145
+2026-12-18 13:47:29.647 +00:00 | INFO     | model:train:168 - [epoch 7]: epoch loss = 1.675428,   acc = 0.915331
+[epoch 7]: epoch loss = 1.675428,   acc = 0.915331
+2026-12-18 13:47:38.168 +00:00 | INFO     | model:train:168 - [epoch 8]: epoch loss = 1.709908,   acc = 0.911443
+[epoch 8]: epoch loss = 1.709908,   acc = 0.911443
+2026-12-18 13:47:46.965 +00:00 | INFO     | model:train:168 - [epoch 9]: epoch loss = 1.491901,   acc = 0.931128
+[epoch 9]: epoch loss = 1.491901,   acc = 0.931128
+2026-12-18 13:47:55.223 +00:00 | INFO     | model:train:168 - [epoch 10]: epoch loss = 1.370107,   acc = 0.937406
+[epoch 10]: epoch loss = 1.370107,   acc = 0.937406
+2026-12-18 13:48:03.907 +00:00 | INFO     | model:train:168 - [epoch 11]: epoch loss = 1.221681,   acc = 0.947496
+[epoch 11]: epoch loss = 1.221681,   acc = 0.947496
+2026-12-18 13:48:12.430 +00:00 | INFO     | model:train:168 - [epoch 12]: epoch loss = 1.226763,   acc = 0.946563
+[epoch 12]: epoch loss = 1.226763,   acc = 0.946563
+2026-12-18 13:48:20.914 +00:00 | INFO     | model:train:168 - [epoch 13]: epoch loss = 1.102081,   acc = 0.954105
+[epoch 13]: epoch loss = 1.102081,   acc = 0.954105
+2026-12-18 13:48:29.582 +00:00 | INFO     | model:train:168 - [epoch 14]: epoch loss = 1.045109,   acc = 0.955961
+[epoch 14]: epoch loss = 1.045109,   acc = 0.955961
+2026-12-18 13:48:37.850 +00:00 | INFO     | model:train:168 - [epoch 15]: epoch loss = 1.283788,   acc = 0.938503
+[epoch 15]: epoch loss = 1.283788,   acc = 0.938503
+2026-12-18 13:48:46.497 +00:00 | INFO     | model:train:168 - [epoch 16]: epoch loss = 1.165880,   acc = 0.948506
+[epoch 16]: epoch loss = 1.165880,   acc = 0.948506
+2026-12-18 13:48:54.984 +00:00 | INFO     | model:train:168 - [epoch 17]: epoch loss = 0.940112,   acc = 0.962791
+[epoch 17]: epoch loss = 0.940112,   acc = 0.962791
+2026-12-18 13:49:03.548 +00:00 | INFO     | model:train:168 - [epoch 18]: epoch loss = 0.879368,   acc = 0.965806
+[epoch 18]: epoch loss = 0.879368,   acc = 0.965806
+2026-12-18 13:49:12.244 +00:00 | INFO     | model:train:168 - [epoch 19]: epoch loss = 0.935725,   acc = 0.960836
+[epoch 19]: epoch loss = 0.935725,   acc = 0.960836
+2026-12-18 13:49:20.419 +00:00 | INFO     | model:train:168 - [epoch 20]: epoch loss = 0.829236,   acc = 0.966963
+[epoch 20]: epoch loss = 0.829236,   acc = 0.966963
+2026-12-18 13:49:29.183 +00:00 | INFO     | model:train:168 - [epoch 21]: epoch loss = 0.928149,   acc = 0.959093
+[epoch 21]: epoch loss = 0.928149,   acc = 0.959093
+2026-12-18 13:49:37.616 +00:00 | INFO     | model:train:168 - [epoch 22]: epoch loss = 0.850741,   acc = 0.967043
+[epoch 22]: epoch loss = 0.850741,   acc = 0.967043
+2026-12-18 13:49:46.225 +00:00 | INFO     | model:train:168 - [epoch 23]: epoch loss = 0.802033,   acc = 0.968594
+[epoch 23]: epoch loss = 0.802033,   acc = 0.968594
+2026-12-18 13:49:54.997 +00:00 | INFO     | model:train:168 - [epoch 24]: epoch loss = 0.943075,   acc = 0.957750
+[epoch 24]: epoch loss = 0.943075,   acc = 0.957750
+2026-12-18 13:50:03.298 +00:00 | INFO     | model:train:168 - [epoch 25]: epoch loss = 0.885173,   acc = 0.962392
+[epoch 25]: epoch loss = 0.885173,   acc = 0.962392
+2026-12-18 13:50:11.931 +00:00 | INFO     | model:train:168 - [epoch 26]: epoch loss = 0.716860,   acc = 0.972299
+[epoch 26]: epoch loss = 0.716860,   acc = 0.972299
+2026-12-18 13:50:20.329 +00:00 | INFO     | model:train:168 - [epoch 27]: epoch loss = 0.725679,   acc = 0.970592
+[epoch 27]: epoch loss = 0.725679,   acc = 0.970592
+2026-12-18 13:50:29.020 +00:00 | INFO     | model:train:168 - [epoch 28]: epoch loss = 0.637432,   acc = 0.975245
+[epoch 28]: epoch loss = 0.637432,   acc = 0.975245
+2026-12-18 13:50:37.584 +00:00 | INFO     | model:train:168 - [epoch 29]: epoch loss = 0.619132,   acc = 0.976038
+[epoch 29]: epoch loss = 0.619132,   acc = 0.976038
+2026-12-18 13:50:46.134 +00:00 | INFO     | model:train:168 - [epoch 30]: epoch loss = 0.593523,   acc = 0.976347
+[epoch 30]: epoch loss = 0.593523,   acc = 0.976347
+2026-12-18 13:50:54.819 +00:00 | INFO     | model:train:168 - [epoch 31]: epoch loss = 0.588849,   acc = 0.976551
+[epoch 31]: epoch loss = 0.588849,   acc = 0.976551
+2026-12-18 13:51:03.123 +00:00 | INFO     | model:train:168 - [epoch 32]: epoch loss = 0.604681,   acc = 0.974709
+[epoch 32]: epoch loss = 0.604681,   acc = 0.974709
+2026-12-18 13:51:11.748 +00:00 | INFO     | model:train:168 - [epoch 33]: epoch loss = 0.641346,   acc = 0.973753
+[epoch 33]: epoch loss = 0.641346,   acc = 0.973753
+2026-12-18 13:51:20.292 +00:00 | INFO     | model:train:168 - [epoch 34]: epoch loss = 0.721586,   acc = 0.967545
+[epoch 34]: epoch loss = 0.721586,   acc = 0.967545
+2026-12-18 13:51:28.633 +00:00 | INFO     | model:train:168 - [epoch 35]: epoch loss = 1.049186,   acc = 0.946824
+[epoch 35]: epoch loss = 1.049186,   acc = 0.946824
+2026-12-18 13:51:37.372 +00:00 | INFO     | model:train:168 - [epoch 36]: epoch loss = 1.737422,   acc = 0.913895
+[epoch 36]: epoch loss = 1.737422,   acc = 0.913895
+2026-12-18 13:51:45.536 +00:00 | INFO     | model:train:168 - [epoch 37]: epoch loss = 0.900611,   acc = 0.965322
+[epoch 37]: epoch loss = 0.900611,   acc = 0.965322
+2026-12-18 13:51:54.155 +00:00 | INFO     | model:train:168 - [epoch 38]: epoch loss = 0.661493,   acc = 0.976471
+[epoch 38]: epoch loss = 0.661493,   acc = 0.976471
+2026-12-18 13:52:02.666 +00:00 | INFO     | model:train:168 - [epoch 39]: epoch loss = 0.598643,   acc = 0.978542
+[epoch 39]: epoch loss = 0.598643,   acc = 0.978542
+2026-12-18 13:52:11.045 +00:00 | INFO     | model:train:168 - [epoch 40]: epoch loss = 0.572082,   acc = 0.978995
+[epoch 40]: epoch loss = 0.572082,   acc = 0.978995
+2026-12-18 13:52:19.674 +00:00 | INFO     | model:train:168 - [epoch 41]: epoch loss = 0.556129,   acc = 0.978984
+[epoch 41]: epoch loss = 0.556129,   acc = 0.978984
+2026-12-18 13:52:27.931 +00:00 | INFO     | model:train:168 - [epoch 42]: epoch loss = 0.564112,   acc = 0.977907
+[epoch 42]: epoch loss = 0.564112,   acc = 0.977907
+2026-12-18 13:52:36.607 +00:00 | INFO     | model:train:168 - [epoch 43]: epoch loss = 0.617013,   acc = 0.975201
+[epoch 43]: epoch loss = 0.617013,   acc = 0.975201
+2026-12-18 13:52:44.960 +00:00 | INFO     | model:train:168 - [epoch 44]: epoch loss = 0.536793,   acc = 0.978404
+[epoch 44]: epoch loss = 0.536793,   acc = 0.978404
+2026-12-18 13:52:53.394 +00:00 | INFO     | model:train:168 - [epoch 45]: epoch loss = 0.484223,   acc = 0.981195
+[epoch 45]: epoch loss = 0.484223,   acc = 0.981195
+2026-12-18 13:53:02.114 +00:00 | INFO     | model:train:168 - [epoch 46]: epoch loss = 0.475363,   acc = 0.981749
+[epoch 46]: epoch loss = 0.475363,   acc = 0.981749
+2026-12-18 13:53:10.337 +00:00 | INFO     | model:train:168 - [epoch 47]: epoch loss = 0.478804,   acc = 0.981193
+[epoch 47]: epoch loss = 0.478804,   acc = 0.981193
+2026-12-18 13:53:19.087 +00:00 | INFO     | model:train:168 - [epoch 48]: epoch loss = 0.535853,   acc = 0.977834
+[epoch 48]: epoch loss = 0.535853,   acc = 0.977834
+2026-12-18 13:53:27.463 +00:00 | INFO     | model:train:168 - [epoch 49]: epoch loss = 0.948105,   acc = 0.957688
+[epoch 49]: epoch loss = 0.948105,   acc = 0.957688
+2026-12-18 13:53:36.015 +00:00 | INFO     | model:train:168 - [epoch 50]: epoch loss = 1.049811,   acc = 0.953365
+[epoch 50]: epoch loss = 1.049811,   acc = 0.953365
+2026-12-18 13:53:44.674 +00:00 | INFO     | model:train:168 - [epoch 51]: epoch loss = 0.675522,   acc = 0.972965
+[epoch 51]: epoch loss = 0.675522,   acc = 0.972965
+2026-12-18 13:53:52.881 +00:00 | INFO     | model:train:168 - [epoch 52]: epoch loss = 0.567788,   acc = 0.978308
+[epoch 52]: epoch loss = 0.567788,   acc = 0.978308
+2026-12-18 13:54:01.752 +00:00 | INFO     | model:train:168 - [epoch 53]: epoch loss = 0.481215,   acc = 0.981917
+[epoch 53]: epoch loss = 0.481215,   acc = 0.981917
+2026-12-18 13:54:10.030 +00:00 | INFO     | model:train:168 - [epoch 54]: epoch loss = 0.462713,   acc = 0.982159
+[epoch 54]: epoch loss = 0.462713,   acc = 0.982159
+2026-12-18 13:54:18.539 +00:00 | INFO     | model:train:168 - [epoch 55]: epoch loss = 0.452991,   acc = 0.982682
+[epoch 55]: epoch loss = 0.452991,   acc = 0.982682
+2026-12-18 13:54:27.151 +00:00 | INFO     | model:train:168 - [epoch 56]: epoch loss = 0.429473,   acc = 0.983793
+[epoch 56]: epoch loss = 0.429473,   acc = 0.983793
+2026-12-18 13:54:35.565 +00:00 | INFO     | model:train:168 - [epoch 57]: epoch loss = 0.455832,   acc = 0.981587
+[epoch 57]: epoch loss = 0.455832,   acc = 0.981587
+2026-12-18 13:54:44.324 +00:00 | INFO     | model:train:168 - [epoch 58]: epoch loss = 0.421904,   acc = 0.983834
+[epoch 58]: epoch loss = 0.421904,   acc = 0.983834
+2026-12-18 13:54:52.652 +00:00 | INFO     | model:train:168 - [epoch 59]: epoch loss = 0.426741,   acc = 0.983184
+[epoch 59]: epoch loss = 0.426741,   acc = 0.983184
+2026-12-18 13:55:01.529 +00:00 | INFO     | model:train:168 - [epoch 60]: epoch loss = 0.408994,   acc = 0.983697
+[epoch 60]: epoch loss = 0.408994,   acc = 0.983697
+2026-12-18 13:55:10.255 +00:00 | INFO     | model:train:168 - [epoch 61]: epoch loss = 0.432048,   acc = 0.982169
+[epoch 61]: epoch loss = 0.432048,   acc = 0.982169
+2026-12-18 13:55:18.793 +00:00 | INFO     | model:train:168 - [epoch 62]: epoch loss = 0.415385,   acc = 0.982874
+[epoch 62]: epoch loss = 0.415385,   acc = 0.982874
+2026-12-18 13:55:27.621 +00:00 | INFO     | model:train:168 - [epoch 63]: epoch loss = 1.074187,   acc = 0.947370
+[epoch 63]: epoch loss = 1.074187,   acc = 0.947370
+2026-12-18 13:55:35.965 +00:00 | INFO     | model:train:168 - [epoch 64]: epoch loss = 0.674870,   acc = 0.972216
+[epoch 64]: epoch loss = 0.674870,   acc = 0.972216
+2026-12-18 13:55:44.849 +00:00 | INFO     | model:train:168 - [epoch 65]: epoch loss = 0.693808,   acc = 0.969304
+[epoch 65]: epoch loss = 0.693808,   acc = 0.969304
+2026-12-18 13:55:53.529 +00:00 | INFO     | model:train:168 - [epoch 66]: epoch loss = 0.651852,   acc = 0.973311
+[epoch 66]: epoch loss = 0.651852,   acc = 0.973311
+2026-12-18 13:56:02.095 +00:00 | INFO     | model:train:168 - [epoch 67]: epoch loss = 0.566385,   acc = 0.976956
+[epoch 67]: epoch loss = 0.566385,   acc = 0.976956
+2026-12-18 13:56:11.013 +00:00 | INFO     | model:train:168 - [epoch 68]: epoch loss = 0.444306,   acc = 0.983488
+[epoch 68]: epoch loss = 0.444306,   acc = 0.983488
+2026-12-18 13:56:19.572 +00:00 | INFO     | model:train:168 - [epoch 69]: epoch loss = 0.606030,   acc = 0.973126
+[epoch 69]: epoch loss = 0.606030,   acc = 0.973126
+2026-12-18 13:56:28.464 +00:00 | INFO     | model:train:168 - [epoch 70]: epoch loss = 0.512190,   acc = 0.979747
+[epoch 70]: epoch loss = 0.512190,   acc = 0.979747
+2026-12-18 13:56:37.151 +00:00 | INFO     | model:train:168 - [epoch 71]: epoch loss = 0.460719,   acc = 0.982123
+[epoch 71]: epoch loss = 0.460719,   acc = 0.982123
+2026-12-18 13:56:45.642 +00:00 | INFO     | model:train:168 - [epoch 72]: epoch loss = 0.463500,   acc = 0.981316
+[epoch 72]: epoch loss = 0.463500,   acc = 0.981316
+2026-12-18 13:56:54.418 +00:00 | INFO     | model:train:168 - [epoch 73]: epoch loss = 0.396944,   acc = 0.985003
+[epoch 73]: epoch loss = 0.396944,   acc = 0.985003
+2026-12-18 13:57:02.705 +00:00 | INFO     | model:train:168 - [epoch 74]: epoch loss = 0.368881,   acc = 0.985582
+[epoch 74]: epoch loss = 0.368881,   acc = 0.985582
+2026-12-18 13:57:11.423 +00:00 | INFO     | model:train:168 - [epoch 75]: epoch loss = 0.354506,   acc = 0.986167
+[epoch 75]: epoch loss = 0.354506,   acc = 0.986167
+2026-12-18 13:57:19.992 +00:00 | INFO     | model:train:168 - [epoch 76]: epoch loss = 0.352745,   acc = 0.986137
+[epoch 76]: epoch loss = 0.352745,   acc = 0.986137
+2026-12-18 13:57:28.487 +00:00 | INFO     | model:train:168 - [epoch 77]: epoch loss = 0.375467,   acc = 0.985140
+[epoch 77]: epoch loss = 0.375467,   acc = 0.985140
+2026-12-18 13:57:37.220 +00:00 | INFO     | model:train:168 - [epoch 78]: epoch loss = 0.407664,   acc = 0.983218
+[epoch 78]: epoch loss = 0.407664,   acc = 0.983218
+2026-12-18 13:57:45.461 +00:00 | INFO     | model:train:168 - [epoch 79]: epoch loss = 0.339432,   acc = 0.987044
+[epoch 79]: epoch loss = 0.339432,   acc = 0.987044
+2026-12-18 13:57:54.241 +00:00 | INFO     | model:train:168 - [epoch 80]: epoch loss = 0.371304,   acc = 0.984201
+[epoch 80]: epoch loss = 0.371304,   acc = 0.984201
+2026-12-18 13:58:02.744 +00:00 | INFO     | model:train:168 - [epoch 81]: epoch loss = 1.037777,   acc = 0.950098
+[epoch 81]: epoch loss = 1.037777,   acc = 0.950098
+2026-12-18 13:58:11.232 +00:00 | INFO     | model:train:168 - [epoch 82]: epoch loss = 0.707817,   acc = 0.969737
+[epoch 82]: epoch loss = 0.707817,   acc = 0.969737
+2026-12-18 13:58:19.959 +00:00 | INFO     | model:train:168 - [epoch 83]: epoch loss = 0.613909,   acc = 0.973373
+[epoch 83]: epoch loss = 0.613909,   acc = 0.973373
+2026-12-18 13:58:28.257 +00:00 | INFO     | model:train:168 - [epoch 84]: epoch loss = 0.436861,   acc = 0.983035
+[epoch 84]: epoch loss = 0.436861,   acc = 0.983035
+2026-12-18 13:58:36.990 +00:00 | INFO     | model:train:168 - [epoch 85]: epoch loss = 0.408569,   acc = 0.984189
+[epoch 85]: epoch loss = 0.408569,   acc = 0.984189
+2026-12-18 13:58:45.483 +00:00 | INFO     | model:train:168 - [epoch 86]: epoch loss = 0.365450,   acc = 0.985832
+[epoch 86]: epoch loss = 0.365450,   acc = 0.985832
+2026-12-18 13:58:54.024 +00:00 | INFO     | model:train:168 - [epoch 87]: epoch loss = 0.574337,   acc = 0.973270
+[epoch 87]: epoch loss = 0.574337,   acc = 0.973270
+2026-12-18 13:59:02.840 +00:00 | INFO     | model:train:168 - [epoch 88]: epoch loss = 0.462920,   acc = 0.981600
+[epoch 88]: epoch loss = 0.462920,   acc = 0.981600
+2026-12-18 13:59:11.096 +00:00 | INFO     | model:train:168 - [epoch 89]: epoch loss = 0.422912,   acc = 0.982760
+[epoch 89]: epoch loss = 0.422912,   acc = 0.982760
+2026-12-18 13:59:19.817 +00:00 | INFO     | model:train:168 - [epoch 90]: epoch loss = 0.432219,   acc = 0.982391
+[epoch 90]: epoch loss = 0.432219,   acc = 0.982391
+2026-12-18 13:59:28.183 +00:00 | INFO     | model:train:168 - [epoch 91]: epoch loss = 0.365509,   acc = 0.985811
+[epoch 91]: epoch loss = 0.365509,   acc = 0.985811
+2026-12-18 13:59:36.692 +00:00 | INFO     | model:train:168 - [epoch 92]: epoch loss = 0.332825,   acc = 0.986746
+[epoch 92]: epoch loss = 0.332825,   acc = 0.986746
+2026-12-18 13:59:45.337 +00:00 | INFO     | model:train:168 - [epoch 93]: epoch loss = 0.313372,   acc = 0.987823
+[epoch 93]: epoch loss = 0.313372,   acc = 0.987823
+2026-12-18 13:59:53.525 +00:00 | INFO     | model:train:168 - [epoch 94]: epoch loss = 0.306624,   acc = 0.987857
+[epoch 94]: epoch loss = 0.306624,   acc = 0.987857
+2026-12-18 14:00:02.238 +00:00 | INFO     | model:train:168 - [epoch 95]: epoch loss = 0.298133,   acc = 0.988025
+[epoch 95]: epoch loss = 0.298133,   acc = 0.988025
+2026-12-18 14:00:10.599 +00:00 | INFO     | model:train:168 - [epoch 96]: epoch loss = 0.309254,   acc = 0.987644
+[epoch 96]: epoch loss = 0.309254,   acc = 0.987644
+2026-12-18 14:00:19.060 +00:00 | INFO     | model:train:168 - [epoch 97]: epoch loss = 0.536342,   acc = 0.973905
+[epoch 97]: epoch loss = 0.536342,   acc = 0.973905
+2026-12-18 14:00:27.737 +00:00 | INFO     | model:train:168 - [epoch 98]: epoch loss = 0.852308,   acc = 0.957815
+[epoch 98]: epoch loss = 0.852308,   acc = 0.957815
+2026-12-18 14:00:35.989 +00:00 | INFO     | model:train:168 - [epoch 99]: epoch loss = 0.590857,   acc = 0.973481
+[epoch 99]: epoch loss = 0.590857,   acc = 0.973481
+2026-12-18 14:00:44.628 +00:00 | INFO     | model:train:168 - [epoch 100]: epoch loss = 0.401636,   acc = 0.983832
+[epoch 100]: epoch loss = 0.401636,   acc = 0.983832
